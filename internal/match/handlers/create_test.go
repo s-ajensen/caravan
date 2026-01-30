@@ -22,5 +22,8 @@ func TestCreateHandler_ReturnsCreatedWithRoomCode(t *testing.T) {
 	handler.ServeHTTP(recorder, request)
 
 	assert.Equal(t, http.StatusCreated, recorder.Code)
-	assert.Equal(t, "1", recorder.Body.String())
+	body := recorder.Body.String()
+	assert.Contains(t, body, "1")
+	assert.Contains(t, body, "Waiting for opponent")
+	assert.Contains(t, body, "<!DOCTYPE html>")
 }
