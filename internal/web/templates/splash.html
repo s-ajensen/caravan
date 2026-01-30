@@ -1,0 +1,47 @@
+{{template "base.html" .}}
+
+{{define "title"}}Caravan{{end}}
+
+{{define "content"}}
+<header>
+  <h1>Caravan</h1>
+  <p class="subtitle">Mojave Wasteland Trading Game</p>
+</header>
+
+<hr class="divider">
+
+<nav class="menu">
+  <a href="/match/create" class="menu-item" hx-post="/match/create" hx-target="body" hx-push-url="true">
+    <span class="menu-key">[C]</span>
+    <span class="menu-label">Create Match</span>
+  </a>
+  <a href="/match/join" class="menu-item" hx-get="/match/join" hx-target="body" hx-push-url="true">
+    <span class="menu-key">[J]</span>
+    <span class="menu-label">Join Match</span>
+  </a>
+</nav>
+
+<hr class="divider">
+
+<section class="section">
+  <h2 class="section-title">Rules</h2>
+  <ul class="rules-list">
+    <li>Build a deck of 30+ cards from the standard 54-card set</li>
+    <li>Each player controls 3 caravans (card columns)</li>
+    <li>Number cards (A-10) build caravans following direction</li>
+    <li>Face cards attach to numbers for special effects</li>
+    <li>Sell caravans at value 21-26 to win lanes</li>
+    <li>First to win 2 lanes with no ties wins</li>
+  </ul>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Face Cards</h2>
+  <ul class="rules-list">
+    <li><strong>Jack</strong> removes target card and attachments</li>
+    <li><strong>Queen</strong> reverses direction, changes suit</li>
+    <li><strong>King</strong> doubles target card value</li>
+    <li><strong>Joker</strong> mass removal by rank or suit</li>
+  </ul>
+</section>
+{{end}}
