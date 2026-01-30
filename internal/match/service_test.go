@@ -1,13 +1,15 @@
-package room
+package match
 
 import (
+	"caravan/internal/game"
+	"caravan/internal/room"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 )
 
 func newTestService() *Service {
-	return NewService(NewMemoryStore())
+	return NewService(room.NewMemoryStore(), game.NewMemoryStore())
 }
 
 func createRoomWithTwoPlayers(service *Service) string {
@@ -17,29 +19,29 @@ func createRoomWithTwoPlayers(service *Service) string {
 }
 
 func validDeck() []int {
-	return make([]int, MinDeckSize)
+	return make([]int, game.MinDeckSize)
 }
 
 func TestService_CreateReturnsCodeAndRoomWithCreator(t *testing.T) {
 	service := newTestService()
 
-	code, room := service.Create("player-alice")
+	code, rm := service.Create("player-alice")
 
 	assert.NotEmpty(t, code)
-	assert.Equal(t, code, room.Code)
-	assert.Equal(t, "player-alice", room.Creator())
+	assert.Equal(t, code, rm.Code)
+	assert.Equal(t, "player-alice", rm.Creator())
 }
 
 func TestService_JoinReturnsRoomWithOpponent(t *testing.T) {
 	service := newTestService()
 	code, _ := service.Create("player-alice")
 
-	room, err := service.Join(code, "player-bob")
+	rm, err := service.Join(code, "player-bob")
 
 	assert.NoError(t, err)
-	assert.Equal(t, "player-alice", room.Creator())
-	assert.Equal(t, "player-bob", room.Opponent())
-	assert.Equal(t, StateWaitingForReady, room.State)
+	assert.Equal(t, "player-alice", rm.Creator())
+	assert.Equal(t, "player-bob", rm.Opponent())
+	assert.Equal(t, room.StateWaitingForReady, rm.State)
 }
 
 func TestService_OperationsReturnErrorForUnknownCode(t *testing.T) {
@@ -57,10 +59,10 @@ func TestService_MarkReadySetsPlayerReady(t *testing.T) {
 	code, _ := service.Create("player-alice")
 	service.SetDeck(code, "player-alice", validDeck())
 
-	room, err := service.MarkReady(code, "player-alice")
+	rm, err := service.MarkReady(code, "player-alice")
 
 	assert.NoError(t, err)
-	assert.True(t, room.Members[0].Ready)
+	assert.True(t, rm.Members[0].Ready)
 }
 
 func TestService_BothReadyTransitionsToPlaying(t *testing.T) {
@@ -70,11 +72,11 @@ func TestService_BothReadyTransitionsToPlaying(t *testing.T) {
 	service.SetDeck(code, "player-bob", validDeck())
 
 	service.MarkReady(code, "player-alice")
-	room, _ := service.MarkReady(code, "player-bob")
+	rm, _ := service.MarkReady(code, "player-bob")
 
-	assert.Equal(t, StatePlaying, room.State)
-	assert.Len(t, room.Members[0].Hand, 8)
-	assert.Len(t, room.Members[1].Hand, 8)
+	assert.Equal(t, room.StatePlaying, rm.State)
+	assert.Len(t, service.Game(code).FindPlayer("player-alice").Hand, 8)
+	assert.Len(t, service.Game(code).FindPlayer("player-bob").Hand, 8)
 }
 
 func TestService_MarkReadyRequiresDeck(t *testing.T) {
@@ -107,15 +109,15 @@ func TestService_SetDeckRejectsInvalidCardIDs(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func TestService_SetDeckStoresCardsOnMember(t *testing.T) {
+func TestService_SetDeckStoresCardsOnGame(t *testing.T) {
 	service := newTestService()
 	code, _ := service.Create("player-alice")
 	cards := validDeck()
 	cards[0] = 7
 	cards[1] = 13
 
-	room, _ := service.SetDeck(code, "player-alice", cards)
+	service.SetDeck(code, "player-alice", cards)
 
-	member := room.Members[0]
-	assert.Equal(t, cards, member.Deck)
+	player := service.Game(code).FindPlayer("player-alice")
+	assert.Equal(t, cards, player.Deck)
 }

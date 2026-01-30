@@ -20,8 +20,6 @@ type Member struct {
 	Role     MemberRole
 	Ready    bool
 	HasDeck  bool
-	Deck     []int
-	Hand     []int
 }
 
 type Room struct {
@@ -39,7 +37,7 @@ func (room *Room) findMemberByRole(role MemberRole) string {
 	return ""
 }
 
-func (room *Room) findMemberByPlayerID(playerID string) *Member {
+func (room *Room) FindMemberByPlayerID(playerID string) *Member {
 	for index := range room.Members {
 		if room.Members[index].PlayerID == playerID {
 			return &room.Members[index]
@@ -61,22 +59,14 @@ func (room *Room) AddMember(playerID string, role MemberRole) {
 }
 
 func (room *Room) MarkReady(playerID string) {
-	member := room.findMemberByPlayerID(playerID)
+	member := room.FindMemberByPlayerID(playerID)
 	if member != nil {
 		member.Ready = true
 	}
 }
 
-func (room *Room) SetDeck(playerID string, cards []int) {
-	member := room.findMemberByPlayerID(playerID)
-	if member != nil {
-		member.HasDeck = true
-		member.Deck = cards
-	}
-}
-
 func (room *Room) MemberHasDeck(playerID string) bool {
-	member := room.findMemberByPlayerID(playerID)
+	member := room.FindMemberByPlayerID(playerID)
 	return member != nil && member.HasDeck
 }
 
