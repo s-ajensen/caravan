@@ -4,15 +4,30 @@ import (
 	"caravan/internal/game"
 	"caravan/internal/room"
 	"errors"
+	"math/rand"
 )
 
+func randomCode() string {
+	chars := "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+	code := make([]byte, 4)
+	for index := range code {
+		code[index] = chars[rand.Intn(len(chars))]
+	}
+	return string(code)
+}
+
 type Service struct {
-	roomStore room.Store
-	gameStore game.Store
+	roomStore     room.Store
+	gameStore     game.Store
+	codeGenerator func() string
 }
 
 func NewService(roomStore room.Store, gameStore game.Store) *Service {
-	return &Service{roomStore: roomStore, gameStore: gameStore}
+	return &Service{roomStore: roomStore, gameStore: gameStore, codeGenerator: randomCode}
+}
+
+func NewServiceWithCodeGenerator(roomStore room.Store, gameStore game.Store, codeGenerator func() string) *Service {
+	return &Service{roomStore: roomStore, gameStore: gameStore, codeGenerator: codeGenerator}
 }
 
 func (service *Service) ensureGame(code string) *game.Game {
@@ -42,8 +57,17 @@ func (service *Service) applyStateTransition(rm *room.Room) {
 	}
 }
 
+func (service *Service) nextCode() string {
+	for {
+		code := service.codeGenerator()
+		if _, err := service.roomStore.Find(code); err != nil {
+			return code
+		}
+	}
+}
+
 func (service *Service) Create(playerID string) (string, *room.Room) {
-	code := service.roomStore.NextCode()
+	code := service.nextCode()
 	rm := &room.Room{Code: code, State: room.StateWaitingForOpponent}
 	rm.AddMember(playerID, room.RoleCreator)
 	service.roomStore.Save(rm)

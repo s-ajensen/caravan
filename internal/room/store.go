@@ -1,31 +1,20 @@
 package room
 
-import (
-	"errors"
-	"strconv"
-)
+import "errors"
 
 type Store interface {
 	Save(room *Room) error
 	Find(code string) (*Room, error)
-	NextCode() string
 }
 
 type MemoryStore struct {
-	counter int
-	rooms   map[string]*Room
+	rooms map[string]*Room
 }
 
 func NewMemoryStore() *MemoryStore {
 	return &MemoryStore{
-		counter: 0,
-		rooms:   make(map[string]*Room),
+		rooms: make(map[string]*Room),
 	}
-}
-
-func (store *MemoryStore) NextCode() string {
-	store.counter++
-	return strconv.Itoa(store.counter)
 }
 
 func (store *MemoryStore) Save(room *Room) error {

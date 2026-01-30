@@ -23,7 +23,7 @@ func TestCreateHandler_ReturnsCreatedWithRoomCode(t *testing.T) {
 
 	assert.Equal(t, http.StatusCreated, recorder.Code)
 	body := recorder.Body.String()
-	assert.Contains(t, body, "1")
+	assert.Regexp(t, `class="room-code">[A-Z0-9]{4}<`, body, "expected room code in response")
 	assert.Contains(t, body, "Waiting for opponent")
 	assert.Contains(t, body, "<!DOCTYPE html>")
 }

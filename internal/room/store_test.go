@@ -6,17 +6,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestMemoryStore_NextCodeReturnsUniqueCodes(t *testing.T) {
-	store := NewMemoryStore()
-
-	firstCode := store.NextCode()
-	secondCode := store.NextCode()
-
-	assert.NotEmpty(t, firstCode)
-	assert.NotEmpty(t, secondCode)
-	assert.NotEqual(t, firstCode, secondCode)
-}
-
 func TestMemoryStore_SaveStoresRoom(t *testing.T) {
 	store := NewMemoryStore()
 	room := &Room{Code: "ABC"}

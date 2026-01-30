@@ -121,3 +121,31 @@ func TestService_SetDeckStoresCardsOnGame(t *testing.T) {
 	player := service.Game(code).FindPlayer("player-alice")
 	assert.Equal(t, cards, player.Deck)
 }
+
+func TestService_CreateReturnsValidCodeFormat(t *testing.T) {
+	service := newTestService()
+
+	code, _ := service.Create("player-alice")
+
+	assert.Len(t, code, 4)
+	assert.Regexp(t, "^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$", code)
+}
+
+func TestService_CreateAvoidsCollisionWithExistingRoom(t *testing.T) {
+	collidingCode := "AAAA"
+	uniqueCode := "BBBB"
+	callCount := 0
+	codeGenerator := func() string {
+		callCount++
+		if callCount == 1 {
+			return collidingCode
+		}
+		return uniqueCode
+	}
+	service := NewServiceWithCodeGenerator(room.NewMemoryStore(), game.NewMemoryStore(), codeGenerator)
+	service.Create("player-existing")
+
+	code, _ := service.Create("player-new")
+
+	assert.Equal(t, uniqueCode, code)
+}
