@@ -1,9 +1,6 @@
 package handlers
 
 import (
-	"caravan/internal/game"
-	"caravan/internal/match"
-	"caravan/internal/room"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -12,9 +9,7 @@ import (
 )
 
 func TestCreateHandler_ReturnsCreatedWithRoomCode(t *testing.T) {
-	roomStore := room.NewMemoryStore()
-	gameStore := game.NewMemoryStore()
-	service := match.NewService(roomStore, gameStore)
+	service, _ := newTestService()
 	handler := &CreateHandler{service: service}
 	request := httptest.NewRequest(http.MethodPost, "/match/create", nil)
 	recorder := httptest.NewRecorder()

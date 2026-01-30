@@ -16,6 +16,7 @@ func NewRouter(service *match.Service) http.Handler {
 
 	mux.Handle("GET /{$}", &SplashHandler{})
 	mux.Handle("POST /match/create", matchhandlers.NewCreateHandler(service))
+	mux.Handle("GET /match/join", matchhandlers.NewJoinHandler(service))
 	mux.Handle("POST /match/join", matchhandlers.NewJoinHandler(service))
 
 	return mux

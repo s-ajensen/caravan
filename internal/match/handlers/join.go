@@ -14,8 +14,14 @@ func NewJoinHandler(service *match.Service) *JoinHandler {
 }
 
 func (handler *JoinHandler) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
+	if request.Method == http.MethodGet {
+		writer.Header().Set("Content-Type", "text/html; charset=utf-8")
+		templates.ExecuteTemplate(writer, "join.html", nil)
+		return
+	}
 	request.ParseForm()
 	code := request.FormValue("code")
 	handler.service.Join(code, "player-bob")
-	writer.WriteHeader(http.StatusOK)
+	writer.Header().Set("Content-Type", "text/html; charset=utf-8")
+	templates.ExecuteTemplate(writer, "lobby.html", LobbyData{Code: code})
 }
