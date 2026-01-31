@@ -1,12 +1,5 @@
 package room
 
-type MemberRole int
-
-const (
-	RoleCreator MemberRole = iota
-	RoleOpponent
-)
-
 type RoomState int
 
 const (
@@ -17,7 +10,6 @@ const (
 
 type Member struct {
 	PlayerID string
-	Role     MemberRole
 	Ready    bool
 	HasDeck  bool
 }
@@ -26,15 +18,6 @@ type Room struct {
 	Code    string
 	Members []Member
 	State   RoomState
-}
-
-func (room *Room) findMemberByRole(role MemberRole) string {
-	for _, member := range room.Members {
-		if member.Role == role {
-			return member.PlayerID
-		}
-	}
-	return ""
 }
 
 func (room *Room) FindMemberByPlayerID(playerID string) *Member {
@@ -47,15 +30,21 @@ func (room *Room) FindMemberByPlayerID(playerID string) *Member {
 }
 
 func (room *Room) Creator() string {
-	return room.findMemberByRole(RoleCreator)
+	if len(room.Members) > 0 {
+		return room.Members[0].PlayerID
+	}
+	return ""
 }
 
 func (room *Room) Opponent() string {
-	return room.findMemberByRole(RoleOpponent)
+	if len(room.Members) > 1 {
+		return room.Members[1].PlayerID
+	}
+	return ""
 }
 
-func (room *Room) AddMember(playerID string, role MemberRole) {
-	room.Members = append(room.Members, Member{PlayerID: playerID, Role: role})
+func (room *Room) AddMember(playerID string) {
+	room.Members = append(room.Members, Member{PlayerID: playerID})
 }
 
 func (room *Room) MarkReady(playerID string) {
@@ -81,4 +70,13 @@ func (room *Room) AllReady() bool {
 
 func (room *Room) HasOpponent() bool {
 	return room.Opponent() != ""
+}
+
+func (room *Room) RemoveMember(playerID string) {
+	for index, member := range room.Members {
+		if member.PlayerID == playerID {
+			room.Members = append(room.Members[:index], room.Members[index+1:]...)
+			return
+		}
+	}
 }

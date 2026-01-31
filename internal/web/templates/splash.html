@@ -11,15 +11,17 @@
 <hr class="divider">
 
 <nav class="menu">
-  <a href="/match/create" class="menu-item" hx-post="/match/create" hx-target="body" hx-push-url="true">
+  <button class="menu-item" hx-get="/match/create/form" hx-target="#action-area" hx-swap="innerHTML">
     <span class="menu-key">[C]</span>
     <span class="menu-label">Create Match</span>
-  </a>
-  <a href="/match/join" class="menu-item" hx-get="/match/join" hx-target="body" hx-push-url="true">
+  </button>
+  <button class="menu-item" hx-get="/match/join/form" hx-target="#action-area" hx-swap="innerHTML">
     <span class="menu-key">[J]</span>
     <span class="menu-label">Join Match</span>
-  </a>
+  </button>
 </nav>
+
+<div id="action-area"></div>
 
 <hr class="divider">
 

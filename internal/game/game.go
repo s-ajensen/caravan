@@ -92,3 +92,14 @@ func (game *Game) PlaceCard(playerID string, cardID int, caravanIndex int) {
 	player.Caravans[caravanIndex].Cards = append(player.Caravans[caravanIndex].Cards, cardID)
 	player.removeFromHand(cardID)
 }
+
+func CardName(cardID int) string {
+	if cardID >= 52 {
+		return "Joker"
+	}
+	ranks := []string{"A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"}
+	suits := []string{"♠", "♥", "♣", "♦"}
+	rank := cardID % 13
+	suit := cardID / 13
+	return ranks[rank] + suits[suit]
+}

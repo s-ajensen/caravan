@@ -149,3 +149,74 @@ func TestService_CreateAvoidsCollisionWithExistingRoom(t *testing.T) {
 
 	assert.Equal(t, uniqueCode, code)
 }
+
+type spyConn struct {
+	messages [][]byte
+}
+
+func (conn *spyConn) WriteMessage(messageType int, data []byte) error {
+	conn.messages = append(conn.messages, data)
+	return nil
+}
+
+func (conn *spyConn) Close() error {
+	return nil
+}
+
+func TestService_Join_BroadcastsToRoom(t *testing.T) {
+	hub := NewHub()
+	service := NewServiceWithHub(room.NewMemoryStore(), game.NewMemoryStore(), hub)
+	code, _ := service.Create("player-alice")
+	conn := &spyConn{}
+	hub.Register(code, conn)
+
+	service.Join(code, "player-bob")
+
+	assert.Equal(t, 1, len(conn.messages))
+}
+
+func TestService_MarkReady_BroadcastsToRoom(t *testing.T) {
+	hub := NewHub()
+	service := NewServiceWithHub(room.NewMemoryStore(), game.NewMemoryStore(), hub)
+	code, _ := service.Create("player-alice")
+	service.Join(code, "player-bob")
+	conn := &spyConn{}
+	hub.Register(code, conn)
+	service.SetDeck(code, "player-alice", validDeck())
+
+	service.MarkReady(code, "player-alice")
+
+	assert.Equal(t, 1, len(conn.messages))
+}
+
+func TestService_LeaveRemovesMemberFromRoom(t *testing.T) {
+	service := newTestService()
+	code := createRoomWithTwoPlayers(service)
+
+	service.Leave(code, "player-bob")
+
+	assert.False(t, service.IsMember(code, "player-bob"))
+}
+
+func TestService_LeaveRevertsStateWhenOpponentLeaves(t *testing.T) {
+	service := newTestService()
+	code := createRoomWithTwoPlayers(service)
+
+	service.Leave(code, "player-bob")
+
+	rm, _ := service.roomStore.Find(code)
+	assert.Equal(t, room.StateWaitingForOpponent, rm.State)
+}
+
+func TestService_Leave_BroadcastsToRoom(t *testing.T) {
+	hub := NewHub()
+	service := NewServiceWithHub(room.NewMemoryStore(), game.NewMemoryStore(), hub)
+	code, _ := service.Create("player-alice")
+	service.Join(code, "player-bob")
+	conn := &spyConn{}
+	hub.Register(code, conn)
+
+	service.Leave(code, "player-bob")
+
+	assert.Equal(t, 1, len(conn.messages))
+}

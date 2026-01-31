@@ -321,3 +321,27 @@ button:hover, .btn:hover {
   animation: blink 1s step-end infinite;
   vertical-align: text-bottom;
 }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.card-item input[type="checkbox"] {
+  display: none;
+}
+
+.card-item label {
+  display: block;
+  padding: 0.5rem;
+  text-align: center;
+  border: 1px solid var(--text-dim);
+  cursor: pointer;
+}
+
+.card-item input:checked + label {
+  border-color: var(--amber);
+  background: rgba(212, 168, 85, 0.2);
+}

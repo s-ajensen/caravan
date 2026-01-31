@@ -1,27 +1,24 @@
 package handlers
 
 import (
-	"caravan/internal/match"
 	"net/http"
 )
 
-type JoinHandler struct {
-	service *match.Service
+type JoinFormHandler struct{}
+
+func NewJoinFormHandler() *JoinFormHandler {
+	return &JoinFormHandler{}
 }
 
-func NewJoinHandler(service *match.Service) *JoinHandler {
-	return &JoinHandler{service: service}
-}
-
-func (handler *JoinHandler) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
-	if request.Method == http.MethodGet {
-		writer.Header().Set("Content-Type", "text/html; charset=utf-8")
-		templates.ExecuteTemplate(writer, "join.html", nil)
-		return
-	}
-	request.ParseForm()
-	code := request.FormValue("code")
-	handler.service.Join(code, "player-bob")
+func (handler *JoinFormHandler) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
 	writer.Header().Set("Content-Type", "text/html; charset=utf-8")
-	templates.ExecuteTemplate(writer, "lobby.html", LobbyData{Code: code})
+	writer.Write([]byte(`
+		<form class="inline-form" onsubmit="event.preventDefault(); window.location.href='/match/' + this.code.value.toUpperCase();">
+			<h3 class="section-title">Enter room code</h3>
+			<div class="input-group">
+				<input type="text" name="code" placeholder="Room code" required autofocus>
+			</div>
+			<button type="submit" class="btn">Join Match</button>
+		</form>
+	`))
 }

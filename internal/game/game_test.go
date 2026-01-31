@@ -95,3 +95,11 @@ func TestPlaceCard_AddsCardToCaravan(t *testing.T) {
 	assert.Contains(t, game.Players[0].Hand, eightOfSpades)
 	assert.Contains(t, game.Players[0].Hand, nineOfSpades)
 }
+
+func TestCardName_ReturnsDisplayName(t *testing.T) {
+	assert.Equal(t, "A♠", CardName(0))
+	assert.Equal(t, "10♠", CardName(9))
+	assert.Equal(t, "J♠", CardName(10))
+	assert.Equal(t, "A♥", CardName(13))
+	assert.Equal(t, "Joker", CardName(52))
+}

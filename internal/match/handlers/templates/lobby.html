@@ -21,9 +21,32 @@
       <div class="room-code">{{.Code}}</div>
     </section>
 
-    <div class="status status-waiting">
-      Waiting for opponent<span class="blink">_</span>
+    <div id="status" class="status status-waiting">
+      Connecting<span class="blink">_</span>
     </div>
+
+    <section class="section">
+      <h2 class="section-title">Players</h2>
+      <div id="players" class="players-list">
+        <div class="player-status">You: Building deck...</div>
+      </div>
+    </section>
+
+    <form action="/match/{{.Code}}/ready" method="POST">
+      <section class="section">
+        <h2 class="section-title">Build Your Deck</h2>
+        <p class="subtitle">Select at least 30 cards</p>
+        <div class="card-grid">
+          {{range .Cards}}
+          <div class="card-item">
+            <input type="checkbox" name="cards" value="{{.ID}}" id="card-{{.ID}}">
+            <label for="card-{{.ID}}">{{.Name}}</label>
+          </div>
+          {{end}}
+        </div>
+      </section>
+      <button type="submit" class="btn">Ready</button>
+    </form>
 
     <hr class="divider">
 
@@ -32,5 +55,57 @@
       COPYRIGHT 2075-2077 ROBCO INDUSTRIES
     </footer>
   </div>
+
+  <script>
+    const roomCode = "{{.Code}}";
+    const wsProtocol = location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = wsProtocol + "//" + location.host + "/match/" + roomCode + "/ws";
+    
+    function connect() {
+      const ws = new WebSocket(wsUrl);
+      const statusEl = document.getElementById("status");
+      const playersEl = document.getElementById("players");
+      
+      ws.onopen = function() {
+        statusEl.className = "status status-connected";
+        statusEl.innerHTML = "Connected<span class='blink'>_</span>";
+      };
+      
+      ws.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+        updatePlayers(data.members);
+        updateStatus(data);
+      };
+      
+      ws.onclose = function() {
+        statusEl.className = "status status-disconnected";
+        statusEl.innerHTML = "Disconnected - reconnecting<span class='blink'>_</span>";
+        setTimeout(connect, 2000);
+      };
+      
+      function updatePlayers(members) {
+        if (!members) return;
+        playersEl.innerHTML = members.map(function(member) {
+          const status = member.ready ? "Ready!" : "Building deck...";
+          return '<div class="player-status">' + member.name + ': ' + status + '</div>';
+        }).join("");
+      }
+      
+      function updateStatus(data) {
+        if (data.state === "playing") {
+          statusEl.className = "status status-playing";
+          statusEl.innerHTML = "Game starting!";
+        } else if (data.members && data.members.length === 2) {
+          statusEl.className = "status status-ready";
+          statusEl.innerHTML = "Opponent joined!<span class='blink'>_</span>";
+        } else {
+          statusEl.className = "status status-waiting";
+          statusEl.innerHTML = "Waiting for opponent<span class='blink'>_</span>";
+        }
+      }
+    }
+    
+    connect();
+  </script>
 </body>
 </html>

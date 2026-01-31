@@ -14,8 +14,9 @@ import (
 func main() {
 	roomStore := room.NewMemoryStore()
 	gameStore := game.NewMemoryStore()
-	service := match.NewService(roomStore, gameStore)
-	router := web.NewRouter(service)
+	hub := match.NewHub()
+	service := match.NewServiceWithHub(roomStore, gameStore, hub)
+	router := web.NewRouter(service, hub)
 
 	addr := ":8080"
 	fmt.Printf("Caravan server starting on %s\n", addr)
